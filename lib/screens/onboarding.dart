@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:planner/screens/home/home.dart';
+import 'package:planner/screens/quick_setup.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -54,9 +54,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _navigateToHome() {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (context) => const MyHomePage(title: 'Wanex Home'),
-      ),
+      MaterialPageRoute(builder: (context) => const QuickSetupScreen()),
     );
   }
 
