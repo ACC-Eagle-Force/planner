@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:planner/screens/settings.dart';
 import 'package:planner/screens/stats.dart';
+import 'package:planner/screens/task_details.dart';
 import 'package:planner/screens/transition_demo.dart';
 import 'package:planner/utils/custom_routes.dart';
 import 'package:planner/widgets/bottom_navigation_bar_widget.dart';
@@ -25,24 +26,36 @@ class _MyHomePageState extends State<MyHomePage> {
       category: 'Academic',
       dueDate: 'Oct 5',
       categoryColor: const Color(0xFF9C27B0), // Purple
+      priority: 'High',
+      description:
+          'Complete the neural networks assignment covering backpropagation, gradient descent, and deep learning concepts. Include implementation of a multi-layer perceptron.',
     ),
     TaskData(
       title: 'Prepare presentation deck for club meeting',
       category: 'Club',
       dueDate: 'Oct 4',
       categoryColor: const Color(0xFF4682B4), // Blue
+      priority: 'Medium',
+      description:
+          'Create a comprehensive presentation for the upcoming club meeting covering quarterly activities, upcoming events, and member recruitment strategies.',
     ),
     TaskData(
       title: 'Schedule dentist appointment',
       category: 'Personal',
       dueDate: 'Oct 3',
       categoryColor: const Color(0xFF4CAF50), // Green
+      priority: 'Low',
+      description:
+          'Call the dental office to schedule a routine checkup and cleaning appointment. Check availability for next week.',
     ),
     TaskData(
       title: 'Submit hackathon project proposal',
       category: 'Club',
       dueDate: 'Oct 6',
       categoryColor: const Color(0xFF4682B4), // Blue
+      priority: 'High',
+      description:
+          'Finalize and submit the hackathon project proposal including team details, project description, and technical requirements.',
     ),
   ];
 
@@ -411,83 +424,117 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Widget _buildTaskCard(TaskData task) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
+    return GestureDetector(
+      onTap: () async {
+        // Navigate to task details screen
+        final updatedTask = await Navigator.of(context).push<TaskData>(
+          MaterialPageRoute(
+            builder: (context) => TaskDetailsScreen(task: task),
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Checkbox
-          Container(
-            width: 20,
-            height: 20,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: task.categoryColor, width: 2),
-            ),
-          ),
-          const SizedBox(width: 16),
+        );
 
-          // Task content
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task.title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black87,
+        // Update the task if it was modified
+        if (updatedTask != null) {
+          setState(() {
+            final index = _tasks.indexWhere((t) => t.title == task.title);
+            if (index != -1) {
+              _tasks[index] = updatedTask;
+            }
+          });
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            // Checkbox
+            Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: task.isCompleted
+                    ? task.categoryColor
+                    : Colors.transparent,
+                border: Border.all(color: task.categoryColor, width: 2),
+              ),
+              child: task.isCompleted
+                  ? const Icon(Icons.check, size: 12, color: Colors.white)
+                  : null,
+            ),
+            const SizedBox(width: 16),
+
+            // Task content
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    task.title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: task.isCompleted ? Colors.grey : Colors.black87,
+                      decoration: task.isCompleted
+                          ? TextDecoration.lineThrough
+                          : null,
+                      decorationColor: Colors.grey,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: task.categoryColor.withOpacity(0.1),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        task.category,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: task.categoryColor,
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: task.categoryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          task.category,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: task.categoryColor,
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Icon(Icons.schedule, size: 14, color: Colors.grey.shade600),
-                    const SizedBox(width: 4),
-                    Text(
-                      task.dueDate,
-                      style: TextStyle(
-                        fontSize: 12,
+                      const SizedBox(width: 12),
+                      Icon(
+                        Icons.schedule,
+                        size: 14,
                         color: Colors.grey.shade600,
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      const SizedBox(width: 4),
+                      Text(
+                        task.dueDate,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -498,11 +545,37 @@ class TaskData {
   final String category;
   final String dueDate;
   final Color categoryColor;
+  final String priority;
+  final String description;
+  final bool isCompleted;
 
   TaskData({
     required this.title,
     required this.category,
     required this.dueDate,
     required this.categoryColor,
+    this.priority = 'Medium',
+    this.description = '',
+    this.isCompleted = false,
   });
+
+  TaskData copyWith({
+    String? title,
+    String? category,
+    String? dueDate,
+    Color? categoryColor,
+    String? priority,
+    String? description,
+    bool? isCompleted,
+  }) {
+    return TaskData(
+      title: title ?? this.title,
+      category: category ?? this.category,
+      dueDate: dueDate ?? this.dueDate,
+      categoryColor: categoryColor ?? this.categoryColor,
+      priority: priority ?? this.priority,
+      description: description ?? this.description,
+      isCompleted: isCompleted ?? this.isCompleted,
+    );
+  }
 }
