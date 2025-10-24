@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:planner/screens/settings.dart';
+import 'package:planner/screens/stats.dart';
 import 'package:planner/screens/transition_demo.dart';
 import 'package:planner/screens/user_session_demo.dart';
 import 'package:planner/utils/custom_routes.dart';
@@ -54,12 +56,49 @@ class _MyHomePageState extends State<MyHomePage> {
       items: AppNavigationItems.defaultItems,
       initialIndex: 0,
     );
+
+    // Listen to navigation changes
+    _navigationController.addListener(_onNavigationChanged);
   }
 
   @override
   void dispose() {
+    _navigationController.removeListener(_onNavigationChanged);
     _navigationController.dispose();
     super.dispose();
+  }
+
+  void _onNavigationChanged() {
+    final selectedItem = _navigationController.selectedItem;
+
+    // Navigate based on selected tab
+    switch (selectedItem.route) {
+      case '/tasks':
+        // TODO: Navigate to tasks screen
+        break;
+      case '/stats':
+        AppNavigator.push(
+          context,
+          const StatsScreen(),
+          transitionType: TransitionType.slide,
+        );
+        // Reset to home tab after navigation
+        Future.delayed(const Duration(milliseconds: 100), () {
+          _navigationController.setSelectedIndex(0);
+        });
+        break;
+      case '/settings':
+        AppNavigator.push(
+          context,
+          const SettingsScreen(),
+          transitionType: TransitionType.slide,
+        );
+        // Reset to home tab after navigation
+        Future.delayed(const Duration(milliseconds: 100), () {
+          _navigationController.setSelectedIndex(0);
+        });
+        break;
+    }
   }
 
   @override
@@ -171,6 +210,26 @@ class _MyHomePageState extends State<MyHomePage> {
                 },
                 icon: const Icon(Icons.person, color: Colors.grey),
               ),
+              IconButton(
+                onPressed: () {
+                  AppNavigator.push(
+                    context,
+                    const SettingsScreen(),
+                    transitionType: TransitionType.slide,
+                  );
+                },
+                icon: const Icon(Icons.settings, color: Colors.grey),
+              ),
+              IconButton(
+                onPressed: () {
+                  AppNavigator.push(
+                    context,
+                    const StatsScreen(),
+                    transitionType: TransitionType.slide,
+                  );
+                },
+                icon: const Icon(Icons.analytics, color: Colors.grey),
+              ),
               const SizedBox(width: 8),
               Container(
                 width: 36,
@@ -198,14 +257,31 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   Widget _buildGreeting() {
+    final now = DateTime.now();
+    final hour = now.hour;
+
+    String greeting;
+    String emoji;
+
+    if (hour < 12) {
+      greeting = 'Good morning!';
+      emoji = '🌅';
+    } else if (hour < 17) {
+      greeting = 'Good afternoon!';
+      emoji = '☀️';
+    } else {
+      greeting = 'Good evening!';
+      emoji = '🌙';
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Good morning! 👋',
-            style: TextStyle(
+          Text(
+            '$greeting $emoji',
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Colors.black87,
@@ -217,7 +293,7 @@ class _MyHomePageState extends State<MyHomePage> {
               Icon(Icons.calendar_today, size: 16, color: Colors.grey.shade600),
               const SizedBox(width: 6),
               Text(
-                'Friday, October 3',
+                _getFormattedDate(now),
                 style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
               ),
             ],
@@ -225,6 +301,39 @@ class _MyHomePageState extends State<MyHomePage> {
         ],
       ),
     );
+  }
+
+  String _getFormattedDate(DateTime date) {
+    const weekdays = [
+      'Monday',
+      'Tuesday',
+      'Wednesday',
+      'Thursday',
+      'Friday',
+      'Saturday',
+      'Sunday',
+    ];
+
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    final weekday = weekdays[date.weekday - 1];
+    final month = months[date.month - 1];
+    final day = date.day;
+
+    return '$weekday, $month $day';
   }
 
   Widget _buildCategoryFilters() {
