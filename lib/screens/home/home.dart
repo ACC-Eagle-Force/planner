@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:planner/screens/settings.dart';
 import 'package:planner/screens/stats.dart';
 import 'package:planner/screens/transition_demo.dart';
-import 'package:planner/screens/user_session_demo.dart';
 import 'package:planner/utils/custom_routes.dart';
 import 'package:planner/widgets/bottom_navigation_bar_widget.dart';
 
@@ -199,36 +198,6 @@ class _MyHomePageState extends State<MyHomePage> {
                   );
                 },
                 icon: const Icon(Icons.animation, color: Colors.grey),
-              ),
-              IconButton(
-                onPressed: () {
-                  AppNavigator.push(
-                    context,
-                    const UserSessionDemoScreen(),
-                    transitionType: TransitionType.slide,
-                  );
-                },
-                icon: const Icon(Icons.person, color: Colors.grey),
-              ),
-              IconButton(
-                onPressed: () {
-                  AppNavigator.push(
-                    context,
-                    const SettingsScreen(),
-                    transitionType: TransitionType.slide,
-                  );
-                },
-                icon: const Icon(Icons.settings, color: Colors.grey),
-              ),
-              IconButton(
-                onPressed: () {
-                  AppNavigator.push(
-                    context,
-                    const StatsScreen(),
-                    transitionType: TransitionType.slide,
-                  );
-                },
-                icon: const Icon(Icons.analytics, color: Colors.grey),
               ),
               const SizedBox(width: 8),
               Container(
