@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:planner/screens/home/home.dart';
+import 'package:planner/services/user_session_manager.dart';
+import 'package:planner/utils/custom_routes.dart';
 
 class QuickSetupScreen extends StatefulWidget {
   const QuickSetupScreen({super.key});
@@ -13,11 +15,41 @@ class _QuickSetupScreenState extends State<QuickSetupScreen> {
   bool _clipboardAccessEnabled = true;
   bool _cloudSyncEnabled = true;
 
-  void _navigateToHome() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (context) => const MyHomePage(title: 'Wanex Home'),
-      ),
+  void _navigateToHome() async {
+    // Save user preferences and mark setup as completed
+    try {
+      final sessionManager = await UserSessionManager.getInstance();
+
+      // Save user preferences
+      final preferences = UserPreferences(
+        pushNotificationsEnabled: _pushNotificationsEnabled,
+        clipboardAccessEnabled: _clipboardAccessEnabled,
+        cloudSyncEnabled: _cloudSyncEnabled,
+      );
+      await sessionManager.saveUserPreferences(preferences);
+
+      // Mark quick setup as completed
+      await sessionManager.setQuickSetupCompleted();
+
+      // Mark first time as completed
+      await sessionManager.setFirstTimeCompleted();
+
+      // Create default user data
+      final userData = UserData(
+        name: 'User',
+        email: 'user@wanex.com',
+        createdAt: DateTime.now(),
+        lastUpdated: DateTime.now(),
+      );
+      await sessionManager.saveUserData(userData);
+    } catch (e) {
+      // Handle error silently
+    }
+
+    AppNavigator.pushReplacement(
+      context,
+      const MyHomePage(title: 'Wanex Home'),
+      transitionType: TransitionType.elastic,
     );
   }
 

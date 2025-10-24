@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:planner/screens/quick_setup.dart';
+import 'package:planner/services/user_session_manager.dart';
+import 'package:planner/utils/custom_routes.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -52,9 +54,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _navigateToHome();
   }
 
-  void _navigateToHome() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (context) => const QuickSetupScreen()),
+  void _navigateToHome() async {
+    // Mark onboarding as completed
+    try {
+      final sessionManager = await UserSessionManager.getInstance();
+      await sessionManager.setOnboardingCompleted();
+    } catch (e) {
+      // Handle error silently
+    }
+
+    AppNavigator.pushReplacement(
+      context,
+      const QuickSetupScreen(),
+      transitionType: TransitionType.slideUp,
     );
   }
 

@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:planner/screens/home/home.dart';
 import 'package:planner/screens/onboarding.dart';
+import 'package:planner/services/user_session_manager.dart';
+import 'package:planner/utils/custom_routes.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -40,12 +43,10 @@ class _SplashScreenState extends State<SplashScreen>
 
     _animationController.forward();
 
-    // Auto navigate to main screen after 3 seconds
+    // Auto navigate based on user session after 3 seconds
     Timer(const Duration(seconds: 3), () {
       if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => const OnboardingScreen()),
-        );
+        _navigateBasedOnUserSession();
       }
     });
   }
@@ -54,6 +55,46 @@ class _SplashScreenState extends State<SplashScreen>
   void dispose() {
     _animationController.dispose();
     super.dispose();
+  }
+
+  Future<void> _navigateBasedOnUserSession() async {
+    try {
+      final sessionManager = await UserSessionManager.getInstance();
+      final sessionSummary = await sessionManager.getSessionSummary();
+
+      // Update last login date
+      await sessionManager.updateLastLoginDate();
+
+      if (sessionSummary.isFirstTime) {
+        // First time user - go to onboarding
+        AppNavigator.pushReplacement(
+          context,
+          const OnboardingScreen(),
+          transitionType: TransitionType.fade,
+        );
+      } else if (!sessionSummary.hasCompletedInitialSetup) {
+        // User hasn't completed setup - go to onboarding
+        AppNavigator.pushReplacement(
+          context,
+          const OnboardingScreen(),
+          transitionType: TransitionType.fade,
+        );
+      } else {
+        // Returning user - go directly to home
+        AppNavigator.pushReplacement(
+          context,
+          const MyHomePage(title: 'Wanex Home'),
+          transitionType: TransitionType.scale,
+        );
+      }
+    } catch (e) {
+      // Fallback to onboarding if there's an error
+      AppNavigator.pushReplacement(
+        context,
+        const OnboardingScreen(),
+        transitionType: TransitionType.fade,
+      );
+    }
   }
 
   @override
@@ -197,11 +238,10 @@ class _SplashScreenState extends State<SplashScreen>
                           margin: const EdgeInsets.symmetric(horizontal: 40),
                           child: ElevatedButton(
                             onPressed: () {
-                              Navigator.of(context).pushReplacement(
-                                MaterialPageRoute(
-                                  builder: (context) =>
-                                      const OnboardingScreen(),
-                                ),
+                              AppNavigator.pushReplacement(
+                                context,
+                                const OnboardingScreen(),
+                                transitionType: TransitionType.scale,
                               );
                             },
                             style: ElevatedButton.styleFrom(

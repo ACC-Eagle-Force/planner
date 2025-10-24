@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:planner/screens/transition_demo.dart';
+import 'package:planner/screens/user_session_demo.dart';
+import 'package:planner/utils/custom_routes.dart';
+import 'package:planner/widgets/bottom_navigation_bar_widget.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
@@ -41,7 +45,22 @@ class _MyHomePageState extends State<MyHomePage> {
     ),
   ];
 
-  int _selectedTabIndex = 0;
+  late BottomNavigationController _navigationController;
+
+  @override
+  void initState() {
+    super.initState();
+    _navigationController = BottomNavigationController(
+      items: AppNavigationItems.defaultItems,
+      initialIndex: 0,
+    );
+  }
+
+  @override
+  void dispose() {
+    _navigationController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +94,9 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: const Color(0xFF4682B4), // Blue
         child: const Icon(Icons.add, color: Colors.white),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
+      bottomNavigationBar: ManagedBottomNavigationBar(
+        controller: _navigationController,
+      ),
     );
   }
 
@@ -132,9 +153,23 @@ class _MyHomePageState extends State<MyHomePage> {
             children: [
               IconButton(
                 onPressed: () {
-                  // TODO: Search functionality
+                  AppNavigator.push(
+                    context,
+                    const TransitionDemoScreen(),
+                    transitionType: TransitionType.slideFade,
+                  );
                 },
-                icon: const Icon(Icons.search, color: Colors.grey),
+                icon: const Icon(Icons.animation, color: Colors.grey),
+              ),
+              IconButton(
+                onPressed: () {
+                  AppNavigator.push(
+                    context,
+                    const UserSessionDemoScreen(),
+                    transitionType: TransitionType.slide,
+                  );
+                },
+                icon: const Icon(Icons.person, color: Colors.grey),
               ),
               const SizedBox(width: 8),
               Container(
@@ -373,57 +408,6 @@ class _MyHomePageState extends State<MyHomePage> {
                 ),
               ],
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: BottomNavigationBar(
-        currentIndex: _selectedTabIndex,
-        onTap: (index) {
-          setState(() {
-            _selectedTabIndex = index;
-          });
-        },
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: Colors.white,
-        selectedItemColor: const Color(0xFF4682B4), // Blue
-        unselectedItemColor: Colors.grey.shade600,
-        selectedFontSize: 12,
-        unselectedFontSize: 12,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.checklist_outlined),
-            activeIcon: Icon(Icons.checklist),
-            label: 'Tasks',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.analytics_outlined),
-            activeIcon: Icon(Icons.analytics),
-            label: 'Stats',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings_outlined),
-            activeIcon: Icon(Icons.settings),
-            label: 'Settings',
           ),
         ],
       ),
