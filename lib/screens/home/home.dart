@@ -81,72 +81,73 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void _onNavigationChanged() {
-    final selectedItem = _navigationController.selectedItem;
-
-    // Navigate based on selected tab
-    switch (selectedItem.route) {
-      case '/tasks':
-        // TODO: Navigate to tasks screen
-        break;
-      case '/stats':
-        AppNavigator.push(
-          context,
-          const StatsScreen(),
-          transitionType: TransitionType.slide,
-        );
-        // Reset to home tab after navigation
-        Future.delayed(const Duration(milliseconds: 100), () {
-          _navigationController.setSelectedIndex(0);
-        });
-        break;
-      case '/settings':
-        AppNavigator.push(
-          context,
-          const SettingsScreen(),
-          transitionType: TransitionType.slide,
-        );
-        // Reset to home tab after navigation
-        Future.delayed(const Duration(milliseconds: 100), () {
-          _navigationController.setSelectedIndex(0);
-        });
-        break;
-    }
+    setState(() {});
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Header
-            _buildHeader(),
+      extendBody: true,
+      body: Stack(
+        children: [
+          IndexedStack(
+            index: _navigationController.selectedIndex,
+            children: [
+              _buildHomeContent(),
+              const Center(child: Text('Tasks Screen Placeholder')),
+              const StatsScreen(),
+              const SettingsScreen(),
+            ],
+          ),
 
-            // Greeting and Date
-            _buildGreeting(),
-
-            const SizedBox(height: 24),
-
-            // Category Filters
-            _buildCategoryFilters(),
-
-            const SizedBox(height: 24),
-
-            // Active Tasks Section
-            _buildActiveTasksSection(),
-          ],
+          // Floating Bottom Navigation Bar
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: ManagedBottomNavigationBar(
+              controller: _navigationController,
+            ),
+          ),
+        ],
+      ),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 70), // Move up to avoid nav bar
+        child: FloatingActionButton(
+          onPressed: () {
+            // TODO: Add new task functionality
+          },
+          backgroundColor: const Color(0xFF4682B4), // Blue
+          child: const Icon(Icons.add, color: Colors.white),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          // TODO: Add new task functionality
-        },
-        backgroundColor: const Color(0xFF4682B4), // Blue
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
-      bottomNavigationBar: ManagedBottomNavigationBar(
-        controller: _navigationController,
+    );
+  }
+
+  Widget _buildHomeContent() {
+    return SafeArea(
+      child: Column(
+        children: [
+          // Header
+          _buildHeader(),
+
+          // Greeting and Date
+          _buildGreeting(),
+
+          const SizedBox(height: 24),
+
+          // Category Filters
+          _buildCategoryFilters(),
+
+          const SizedBox(height: 24),
+
+          // Active Tasks Section
+          _buildActiveTasksSection(),
+
+          // Padding for floating nav bar
+          const SizedBox(height: 100),
+        ],
       ),
     );
   }

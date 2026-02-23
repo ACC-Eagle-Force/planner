@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 class StatsScreen extends StatefulWidget {
-  const StatsScreen({super.key});
+  final bool isTab;
+  const StatsScreen({super.key, this.isTab = true});
 
   @override
   State<StatsScreen> createState() => _StatsScreenState();
@@ -72,10 +73,12 @@ class _StatsScreenState extends State<StatsScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
-        ),
+        leading: widget.isTab
+            ? null
+            : IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
+              ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -115,6 +118,9 @@ class _StatsScreenState extends State<StatsScreen> {
 
             // Insights Section
             _buildInsightsSection(),
+
+            // Padding for floating nav bar
+            const SizedBox(height: 100),
           ],
         ),
       ),

@@ -145,9 +145,14 @@ class _SplashScreenState extends State<SplashScreen>
                                 child: Stack(
                                   children: [
                                     Center(
-                                      child: CustomPaint(
-                                        size: const Size(60, 60),
-                                        painter: AppIconPainter(),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(15),
+                                        child: Image.asset(
+                                          'asset/logo.png',
+                                          width: 80,
+                                          height: 80,
+                                          fit: BoxFit.contain,
+                                        ),
                                       ),
                                     ),
                                     // Green notification dot

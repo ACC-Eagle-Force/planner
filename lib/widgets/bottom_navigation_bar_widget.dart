@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
 class BottomNavigationBarWidget extends StatelessWidget {
@@ -27,28 +28,89 @@ class BottomNavigationBarWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        color: backgroundColor ?? Colors.white,
-        boxShadow:
-            boxShadow ??
-            [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 10,
-                offset: const Offset(0, -2),
+      margin: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: backgroundColor ?? Colors.white.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+                width: 1.5,
               ),
-            ],
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Colors.white.withOpacity(0.4),
+                  Colors.white.withOpacity(0.1),
+                ],
+              ),
+              boxShadow:
+                  boxShadow ??
+                  [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
+                    ),
+                  ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: items.asMap().entries.map((entry) {
+                final index = entry.key;
+                final item = entry.value;
+                final isSelected = index == selectedIndex;
+
+                return _buildNavItem(item, isSelected, index);
+              }).toList(),
+            ),
+          ),
+        ),
       ),
-      child: BottomNavigationBar(
-        currentIndex: selectedIndex,
-        onTap: onTap,
-        type: BottomNavigationBarType.fixed,
-        backgroundColor: backgroundColor ?? Colors.white,
-        selectedItemColor: selectedItemColor ?? const Color(0xFF4682B4),
-        unselectedItemColor: unselectedItemColor ?? Colors.grey.shade600,
-        selectedFontSize: selectedFontSize ?? 12,
-        unselectedFontSize: unselectedFontSize ?? 12,
-        items: items.map((item) => item.toBottomNavigationBarItem()).toList(),
+    );
+  }
+
+  Widget _buildNavItem(BottomNavigationItem item, bool isSelected, int index) {
+    final color = isSelected
+        ? (selectedItemColor ?? const Color(0xFF4682B4))
+        : (unselectedItemColor ?? Colors.grey.shade500);
+
+    return GestureDetector(
+      onTap: () => onTap(index),
+      behavior: HitTestBehavior.opaque,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 200),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: isSelected ? color.withOpacity(0.1) : Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Icon(
+              isSelected ? (item.activeIcon ?? item.icon) : item.icon,
+              color: color,
+              size: 26,
+            ),
+          ),
+          if (isSelected) const SizedBox(height: 2),
+          if (isSelected)
+            Text(
+              item.label,
+              style: TextStyle(
+                color: color,
+                fontSize: 10,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:planner/services/user_session_manager.dart';
 
 class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({super.key});
+  final bool isTab;
+  const SettingsScreen({super.key, this.isTab = true});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -105,10 +106,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          onPressed: () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
-        ),
+        leading: widget.isTab
+            ? null
+            : IconButton(
+                onPressed: () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.arrow_back_ios, color: Colors.black87),
+              ),
         title: const Text(
           'Settings',
           style: TextStyle(
@@ -165,6 +168,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
+
+              // Padding for floating nav bar
+              const SizedBox(height: 100),
             ],
           ),
         ),
