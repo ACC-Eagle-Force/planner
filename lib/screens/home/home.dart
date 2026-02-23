@@ -161,32 +161,10 @@ class _MyHomePageState extends State<MyHomePage> {
           // App Icon and Name
           Row(
             children: [
-              Container(
+              Image.asset(
+                'asset/logo.png',
                 width: 40,
                 height: 40,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFF4500), // Orange-red
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Stack(
-                  children: [
-                    const Center(
-                      child: Icon(Icons.star, color: Colors.white, size: 20),
-                    ),
-                    Positioned(
-                      top: 2,
-                      right: 2,
-                      child: Container(
-                        width: 12,
-                        height: 12,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF32CD32), // Green
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
               ),
               const SizedBox(width: 12),
               const Text(
