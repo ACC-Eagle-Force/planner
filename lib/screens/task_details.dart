@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:planner/screens/home/home.dart';
+import 'package:planner/models/task_data.dart';
 
 class TaskDetailsScreen extends StatefulWidget {
   final TaskData task;

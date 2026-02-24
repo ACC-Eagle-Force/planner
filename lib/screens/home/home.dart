@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:planner/models/task_data.dart';
 import 'package:planner/screens/settings.dart';
 import 'package:planner/screens/stats.dart';
 import 'package:planner/screens/task_details.dart';
 import 'package:planner/screens/transition_demo.dart';
 import 'package:planner/utils/custom_routes.dart';
 import 'package:planner/widgets/bottom_navigation_bar_widget.dart';
+import 'package:planner/screens/tasks_screen.dart';
+import 'package:planner/screens/add_task_screen.dart';
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
@@ -95,7 +98,19 @@ class _MyHomePageState extends State<MyHomePage> {
             index: _navigationController.selectedIndex,
             children: [
               _buildHomeContent(),
-              const Center(child: Text('Tasks Screen Placeholder')),
+              TasksScreen(
+                tasks: _tasks,
+                onTaskUpdated: (updatedTask) {
+                  setState(() {
+                    final index = _tasks.indexWhere(
+                      (t) => t.title == updatedTask.title,
+                    );
+                    if (index != -1) {
+                      _tasks[index] = updatedTask;
+                    }
+                  });
+                },
+              ),
               const StatsScreen(),
               const SettingsScreen(),
             ],
@@ -115,8 +130,17 @@ class _MyHomePageState extends State<MyHomePage> {
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 70), // Move up to avoid nav bar
         child: FloatingActionButton(
-          onPressed: () {
-            // TODO: Add new task functionality
+          onPressed: () async {
+            final newTask = await Navigator.push<TaskData>(
+              context,
+              MaterialPageRoute(builder: (context) => const AddTaskScreen()),
+            );
+
+            if (newTask != null) {
+              setState(() {
+                _tasks.add(newTask);
+              });
+            }
           },
           backgroundColor: const Color(0xFF4682B4), // Blue
           child: const Icon(Icons.add, color: Colors.white),
@@ -161,11 +185,7 @@ class _MyHomePageState extends State<MyHomePage> {
           // App Icon and Name
           Row(
             children: [
-              Image.asset(
-                'asset/logo.png',
-                width: 40,
-                height: 40,
-              ),
+              Image.asset('asset/logo.png', width: 40, height: 40),
               const SizedBox(width: 12),
               const Text(
                 'Wanex',
@@ -515,46 +535,6 @@ class _MyHomePageState extends State<MyHomePage> {
           ],
         ),
       ),
-    );
-  }
-}
-
-class TaskData {
-  final String title;
-  final String category;
-  final String dueDate;
-  final Color categoryColor;
-  final String priority;
-  final String description;
-  final bool isCompleted;
-
-  TaskData({
-    required this.title,
-    required this.category,
-    required this.dueDate,
-    required this.categoryColor,
-    this.priority = 'Medium',
-    this.description = '',
-    this.isCompleted = false,
-  });
-
-  TaskData copyWith({
-    String? title,
-    String? category,
-    String? dueDate,
-    Color? categoryColor,
-    String? priority,
-    String? description,
-    bool? isCompleted,
-  }) {
-    return TaskData(
-      title: title ?? this.title,
-      category: category ?? this.category,
-      dueDate: dueDate ?? this.dueDate,
-      categoryColor: categoryColor ?? this.categoryColor,
-      priority: priority ?? this.priority,
-      description: description ?? this.description,
-      isCompleted: isCompleted ?? this.isCompleted,
     );
   }
 }
